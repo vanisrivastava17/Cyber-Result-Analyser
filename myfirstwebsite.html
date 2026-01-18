@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Result Analyzer 3D</title>
+
+<style>
+:root {
+  --bg: #020a14;
+  --panel: rgba(0, 170, 255, 0.08);
+  --border: rgba(0, 170, 255, 0.6);
+  --glow: #00aaff;
+  --text: #e8f7ff;
+  --neon: 0 0 15px #00aaff, 0 0 40px rgba(0,170,255,0.6);
+}
+
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* BACKGROUND */
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, #06244a, #01070e),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0,170,255,0.04),
+      rgba(0,170,255,0.04) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--text);
+  overflow: hidden;
+}
+
+/* 3D PANEL */
+.panel {
+  width: 420px;
+  padding: 28px;
+  background: linear-gradient(
+    135deg,
+    rgba(0,170,255,0.12),
+    rgba(0,170,255,0.02)
+  );
+  border: 1px solid var(--border);
+  box-shadow: var(--neon);
+  backdrop-filter: blur(12px);
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(6deg);
+  animation: float 6s ease-in-out infinite;
+  position: relative;
+}
+
+/* HOLOGRAM LINE */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(0,170,255,0.15),
+    transparent
+  );
+  animation: scan 4s linear infinite;
+  pointer-events: none;
+}
+
+/* TITLE */
+h2 {
+  text-align: center;
+  color: var(--glow);
+  letter-spacing: 3px;
+  margin-bottom: 22px;
+  text-shadow: var(--neon);
+}
+
+/* INPUTS */
+label {
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  opacity: 0.85;
+}
+
+input {
+  width: 100%;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid var(--border);
+  padding: 9px;
+  margin: 6px 0 14px;
+  color: var(--text);
+  outline: none;
+  transform: translateZ(15px);
+}
+
+input:focus {
+  box-shadow: 0 0 12px var(--glow);
+}
+
+/* BUTTON */
+button {
+  width: 100%;
+  padding: 11px;
+  background: linear-gradient(145deg, #021f33, #00131f);
+  border: 1px solid var(--glow);
+  color: var(--glow);
+  font-weight: bold;
+  letter-spacing: 3px;
+  cursor: pointer;
+  margin-top: 10px;
+  transform: translateZ(25px);
+  box-shadow: 0 0 15px rgba(0,170,255,0.6);
+  transition: all 0.25s ease;
+}
+
+button:hover {
+  background: var(--glow);
+  color: #001018;
+  box-shadow: 0 0 30px #00aaff;
+}
+
+button:active {
+  transform: translateZ(5px) scale(0.97);
+}
+
+/* RESULT */
+.result {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  line-height: 1.9;
+  font-size: 0.95rem;
+  transform: translateZ(20px);
+}
+
+.pass {
+  color: #7CFFEB;
+  font-weight: bold;
+  text-shadow: 0 0 10px #7CFFEB;
+}
+
+.fail {
+  color: #FF6B6B;
+  font-weight: bold;
+  text-shadow: 0 0 10px #FF6B6B;
+}
+
+/* ANIMATIONS */
+@keyframes float {
+  0%, 100% {
+    transform: perspective(1000px) rotateX(6deg) translateY(0);
+  }
+  50% {
+    transform: perspective(1000px) rotateX(6deg) translateY(-12px);
+  }
+}
+
+@keyframes scan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+  <h2>CYBER RESULT ANALYZER</h2>
+
+  <label>ENGLISH</label>
+  <input type="number" id="english" min="0" max="100">
+
+  <label>MATHS</label>
+  <input type="number" id="maths" min="0" max="100">
+
+  <label>SCIENCE</label>
+  <input type="number" id="science" min="0" max="100">
+
+  <label>COMPUTER</label>
+  <input type="number" id="computer" min="0" max="100">
+
+  <label>ADDITIONAL SUBJECT</label>
+  <input type="number" id="additional" min="0" max="100">
+
+  <button onclick="calculate()">ANALYZE</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+function calculate() {
+  const values = [
+    english.value,
+    maths.value,
+    science.value,
+    computer.value,
+    additional.value
+  ].map(Number);
+
+  if (values.some(v => isNaN(v))) {
+    result.innerHTML = "<p class='fail'>ENTER ALL MARKS</p>";
+    return;
+  }
+
+  const total = values.reduce((a,b) => a + b, 0);
+  const average = total / values.length;
+  const percentage = (total / 500) * 100;
+
+  let grade =
+    percentage >= 90 ? "A+" :
+    percentage >= 80 ? "A" :
+    percentage >= 70 ? "B" :
+    percentage >= 60 ? "C" :
+    percentage >= 50 ? "D" : "F";
+
+  let status = percentage >= 40 ? "PASS" : "FAIL";
+
+  result.innerHTML = `
+    <p>TOTAL: ${total} / 500</p>
+    <p>AVERAGE: ${average.toFixed(2)}</p>
+    <p>PERCENTAGE: ${percentage.toFixed(2)}%</p>
+    <p>GRADE: ${grade}</p>
+    <p class="${status === "PASS" ? "pass" : "fail"}">${status}</p>
+  `;
+}
+</script>
+
+</body>
+</html>
